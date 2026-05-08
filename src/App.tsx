@@ -1,65 +1,46 @@
-import {
-  Refine,
-  GitHubBanner,
-  WelcomePage,
-  Authenticated,
-} from "@refinedev/core";
-import { DevtoolsPanel, DevtoolsProvider } from "@refinedev/devtools";
-import { RefineKbar, RefineKbarProvider } from "@refinedev/kbar";
+import { BrowserRouter, Route, Routes } from "react-router";
+import { ConfigProvider, App as AntdApp } from "antd";
+import zhCN from "antd/locale/zh_CN";
+import { ThemedLayout } from "@/components/layout/index";
+import { LoginPage as Login } from "@/pages/login/index";
+import { AuthGuard } from "@/components/guard/AuthGuard";
 
-import {
-  AuthPage,
-  ErrorComponent,
-  useNotificationProvider,
-  ThemedLayout,
-  ThemedSider,
-} from "@refinedev/antd";
-import "@refinedev/antd/dist/reset.css";
-
-import { App as AntdApp } from "antd";
-import { BrowserRouter, Route, Routes, Outlet } from "react-router";
-import routerProvider, {
-  NavigateToResource,
-  CatchAllNavigate,
-  UnsavedChangesNotifier,
-  DocumentTitleHandler,
-} from "@refinedev/react-router";
-import { dataProvider } from "./providers/data";
-import { ColorModeContextProvider } from "./contexts/color-mode";
-import { Header } from "./components/header";
+// A simple welcome page since we removed Refine's WelcomePage
+const WelcomePage = () => {
+  return (
+    <div className="flex items-center justify-center h-full text-2xl text-gray-500">
+      欢迎来到 IPASS 管理系统
+    </div>
+  );
+};
 
 function App() {
   return (
     <BrowserRouter>
-      <GitHubBanner />
-      <RefineKbarProvider>
-        <ColorModeContextProvider>
-          <AntdApp>
-            <DevtoolsProvider>
-              <Refine
-                dataProvider={dataProvider}
-                notificationProvider={useNotificationProvider}
-                routerProvider={routerProvider}
-                options={{
-                  syncWithLocation: true,
-                  warnWhenUnsavedChanges: true,
-                  projectId: "QwgsjX-wus20p-as0n7O",
-                }}
-              >
-                <Routes>
-                  <Route index element={<WelcomePage />} />
-                </Routes>
-                <RefineKbar />
-                <UnsavedChangesNotifier />
-                <DocumentTitleHandler />
-              </Refine>
-              <DevtoolsPanel />
-            </DevtoolsProvider>
-          </AntdApp>
-        </ColorModeContextProvider>
-      </RefineKbarProvider>
+      <ConfigProvider locale={zhCN}>
+        <AntdApp>
+          <Routes>
+            {/* 公开路由 */}
+            <Route path="/login" element={<Login />} />
+            
+            {/* 受保护路由 */}
+            <Route
+              path="/"
+              element={
+                <AuthGuard>
+                  <ThemedLayout />
+                </AuthGuard>
+              }
+            >
+              <Route index element={<WelcomePage />} />
+              {/* 这里可以继续添加更多子路由 */}
+            </Route>
+          </Routes>
+        </AntdApp>
+      </ConfigProvider>
     </BrowserRouter>
   );
 }
 
 export default App;
+
