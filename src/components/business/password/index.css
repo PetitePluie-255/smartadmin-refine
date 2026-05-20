@@ -1,0 +1,11 @@
+@reference "../../../theme/index.css";
+
+@layer components {
+  .password-container .header-title {
+    @apply text-[20px]!;
+  }
+
+  .password-container .password-form-area .form-item {
+    @apply w-[550px]!;
+  }
+}

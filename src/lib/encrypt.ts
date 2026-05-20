@@ -115,7 +115,7 @@ const aesEncryptObject = AES;
  * 加密
  */
 export const encryptData = function (
-  data: string,
+  data: string | null = '',
   type: "sm4" | "aes" = "sm4",
 ) {
   if (!data) {

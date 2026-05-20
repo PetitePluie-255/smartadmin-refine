@@ -1,0 +1,7 @@
+@reference "../../../theme/index.css";
+
+@layer components {
+  .alert-warning .ant-alert-icon {
+    @apply text-[14px]!;
+  }
+}

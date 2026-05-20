@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { Button, Checkbox, Form, Input, message } from "antd";
+import type { CheckboxProps } from "antd";
 import { getCaptcha } from "@/apis/auth";
 import { useNavigate } from "react-router";
 import { useAuth } from "@/hooks/useAuth";
-import { encryptData } from "@/lib/encrypt";
+import { decryptData, encryptData } from "@/lib/encrypt";
+import "./index.css";
+import { storage } from "@/lib/storage";
 
 // 1. 定义专属当前页面的表单类型（和 UI 强绑定）
 interface LoginFormValues {
   loginName: string;
-  password: string;
+  password: string | null;
   captchaCode: string;
   captchaUuid: string;
   loginDevice: number;
@@ -28,6 +31,18 @@ export const LoginPage = () => {
   // 表单
   const [form] = Form.useForm<LoginFormValues>();
 
+  // 获取存储的登录信息
+  const getLoginInfo = () => {
+    const loginInfo = storage.get("loginInfo");
+    if (loginInfo) {
+      const loginInfoParse = JSON.parse(loginInfo);
+      form.setFieldsValue(loginInfoParse);
+      // 解密密码
+      const password = decryptData(loginInfoParse.password || "");
+      form.setFieldValue("password", password);
+    }
+  };
+
   // 获取验证码
   const handleGetCaptcha = async () => {
     try {
@@ -39,9 +54,10 @@ export const LoginPage = () => {
     }
   };
 
-  // 页面加载时获取验证码
+  // 页面加载时获取验证码和登录信息
   useEffect(() => {
     handleGetCaptcha();
+    getLoginInfo();
   }, []);
 
   // 登录
@@ -50,7 +66,7 @@ export const LoginPage = () => {
       setLoading(true);
       await loginIn({
         loginName: values.loginName,
-        password: encryptData(values.password) || "",
+        password: encryptData(values.password) || '',
         captchaCode: values.captchaCode,
         captchaUuid,
         loginDevice: 1,
@@ -64,6 +80,18 @@ export const LoginPage = () => {
       handleGetCaptcha();
     } finally {
       setLoading(false);
+    }
+  };
+
+  // 记住密码
+  const handleRememberPwd: CheckboxProps["onChange"] = (e) => {
+    const flag = e.target.checked;
+    if (flag) {
+      const values = form.getFieldsValue();
+      values.password = encryptData(values.password || "");
+      storage.set("loginInfo", JSON.stringify(values));
+    } else {
+      storage.remove("loginInfo");
     }
   };
 
@@ -148,7 +176,7 @@ export const LoginPage = () => {
                 <div className="h-full">
                   <img
                     className="h-full cursor-pointer max-w-none rounded-[10px]"
-                    src={captchaBase64Image}
+                    src={captchaBase64Image || undefined}
                     alt="captcha"
                     onClick={handleGetCaptcha}
                   />
@@ -158,7 +186,12 @@ export const LoginPage = () => {
 
             {/* 记住密码 */}
             <Form.Item name="rememberPwd" valuePropName="checked">
-              <Checkbox className="!text-text-muted">记住密码</Checkbox>
+              <Checkbox
+                className="!text-text-muted"
+                onChange={handleRememberPwd}
+              >
+                记住密码
+              </Checkbox>
             </Form.Item>
 
             {/* 登录按钮 */}

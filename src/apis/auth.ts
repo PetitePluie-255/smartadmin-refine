@@ -2,7 +2,7 @@ import { http } from "@/lib/request";
 
 export interface LoginParams {
   loginName: string;
-  password: string;
+  password: string | null;
   captchaCode: string;
   captchaUuid: string;
   loginDevice: number;
